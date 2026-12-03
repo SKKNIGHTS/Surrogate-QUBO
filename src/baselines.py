@@ -1,4 +1,4 @@
-"""CND11 — 전체 그래프 대상 고전 베이스라인 (Degree / Betweenness / QUBO-SA(E_res))"""
+"""Classical baselines on the full graph (degree, betweenness, QUBO-SA on E_res)."""
 import math
 import random
 import numpy as np
@@ -6,13 +6,13 @@ import networkx as nx
 
 
 def degree_centrality_cnd(G, k):
-    """연결된 엣지 수가 많은 노드 k개 제거"""
+    """Remove the k nodes of highest degree."""
     scores = dict(G.degree())
     return sorted(scores, key=scores.get, reverse=True)[:k]
 
 
 def betweenness_centrality_cnd(G, k):
-    """최단 경로를 많이 통과하는 노드 k개 제거  O(VE)"""
+    """Remove the k nodes of highest betweenness centrality, O(VE)."""
     scores = nx.betweenness_centrality(G)
     return sorted(scores, key=scores.get, reverse=True)[:k]
 
@@ -20,11 +20,15 @@ def betweenness_centrality_cnd(G, k):
 def simulated_annealing_qubo(Q, nodes, k,
                              T_start=10.0, T_end=0.001,
                              n_steps=50_000, seed=42):
-    """QUBO 행렬을 SA로 풀기. swap 이웃으로 k개 노드 제거 제약 만족 보장."""
+    """Solve a QUBO matrix by simulated annealing.
+
+    Moves swap one selected and one unselected node, so exactly k nodes stay
+    selected throughout.
+    """
     rng = random.Random(seed)
     n = len(nodes)
 
-    # 초기해: 무작위로 k개 선택
+    # Initial solution: k nodes chosen at random
     x = [0] * n
     for i in rng.sample(range(n), k):
         x[i] = 1
@@ -34,7 +38,7 @@ def simulated_annealing_qubo(Q, nodes, k,
         return float(xv @ Q @ xv)
 
     def flip_swap(x):
-        """x_i=1인 노드와 x_j=0인 노드를 swap → k 불변"""
+        """Swap a node with x_i = 1 and a node with x_j = 0; k is unchanged."""
         ones = [i for i in range(n) if x[i] == 1]
         zeros = [i for i in range(n) if x[i] == 0]
         i = rng.choice(ones)

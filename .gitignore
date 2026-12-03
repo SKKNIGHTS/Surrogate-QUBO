@@ -1,0 +1,10 @@
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.venv/
+venv/
+.env
+dwave.conf
+/*_results.csv
+.DS_Store
+Thumbs.db
